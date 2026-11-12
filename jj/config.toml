@@ -33,6 +33,11 @@ diff-editor = ":builtin"
 merge-editor = "vscode"
 diff-formatter = ":git"
 
+[snapshot]
+# Agents rewrite revs from other workspaces; update this one's files to match
+# instead of failing with "working copy is stale".
+auto-update-stale = true
+
 [revsets]
 # builtin_log() shows 2 ancestors and I found it wasn't enough. divergent()
 # surfaces divergent changes that the other terms wouldn't show, but fetch
@@ -116,9 +121,17 @@ cm = ["commit"]
 collapse = ["util", "exec", "--", "zsh", "-c", '''
   jj squash -f "$1"::"$2" -t "$1"
   ''', 'jj collapse']
-watch = ["util", "exec", "--", "zsh", "-c", '''
+watch = [
+  "util",
+  "exec",
+  "--",
+  "zsh",
+  "-c",
+  '''
   watchexec --quiet --clear --restart --watch=.jj/repo/op_heads/heads --ignore-nothing --wrap-process=none -- jj --ignore-working-copy
-  ''', 'jj watch']
+  ''',
+  'jj watch',
+]
 spr = ["util", "exec", "--", "jj-spr"]
 # merge trunk into rev. doesn't move any bookmarks
 mm = ["util", "exec", "--", "zsh", "-c", '''

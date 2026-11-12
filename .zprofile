@@ -253,8 +253,8 @@ alias sgx='sg run -l tsx --pattern'
 alias sga='sg run --pattern'
 
 alias ais='ai --search -m sol'
-alias aisf='ai --search -m flash'
-alias aif='ai -m flash'
+alias aisf='ai --search -m hydrogen'
+alias aif='ai -m hydrogen'
 alias cbd='cb -l diff'
 # alt text for the image on the clipboard. optional args steer it, e.g.
 # `alt focus on the error message`
@@ -263,7 +263,7 @@ function alt() {
   [ $# -gt 0 ] && prompt="$prompt
 
 guidance from the poster on what to emphasize: $*"
-  ai --ephemeral --image clipboard --model flash "$prompt" --quick --raw | ecopy
+  ai --ephemeral --image clipboard --model hydrogen "$prompt" --quick --raw | ecopy
 }
 
 alias dashboard='ah tool dashboard'

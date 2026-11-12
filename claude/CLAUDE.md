@@ -7,7 +7,8 @@
   - "Genuinely.", "Quietly.", "Honestly."
   - "One honest caveat:", "Uncertainty flag:", "Worth naming:", "worth stating clearly", "worth holding onto"
   - Fake-therapy imperatives: "That's something to sit with", "Sharpen that", "Notice the arc of what just happened", "a signal to slow down, not a verdict"
-- Don't have a thing do what only a person does. Frequent offenders are "names", "carries", "wants" and "promises". Say what it has, contains or needs: "the manifest never names a branch" → "the manifest has no branch names", "list items now carry their source lines" → "list items now include their source lines", "this cluster wants its own chapter" → "this cluster should be its own chapter". Standard technical usage is fine: a module owns its state, a server refuses a request.
+- Use the serial (Oxford) comma in prose, comments, and UI text: "a, b, and c", not "a, b and c".
+- Don't have a thing do what only a person does. Frequent offenders are "names", "carries", "wants", and "promises". Say what it has, contains, or needs: "the manifest never names a branch" → "the manifest has no branch names", "list items now carry their source lines" → "list items now include their source lines", "this cluster wants its own chapter" → "this cluster should be its own chapter". Standard technical usage is fine: a module owns its state, a server refuses a request.
 - Before sending a chat reply, consider how much of it the user would actually want to read. Length should fit the question: a quick exchange gets a short, conversational answer; a real report can be long, but detail the user will only skim belongs in a file or note.
   - Shorthand: "1p", "2p", "3p", etc. in a message means answer in that many paragraphs of prose, no headings or lists. It sets the length of the chat reply, not how much work goes into it.
   - A message with "RC" in it, or one that says the user is on their phone, means they are reading over Remote Control. From then on, until they say they're back, write replies to be read on a small screen: lead with the answer, shorter than usual, leave out detail they can ask for, and avoid tables and wide code blocks.
@@ -30,14 +31,14 @@ Some information about the user's coding environment:
 
 ### jj (Jujutsu)
 
-When working on a set of unpushed revs, we generally treat the stack as a whole as the unit of work rather than one commit at a time. The goal is the most logical, coherent and reviewable set of commits to end up pushed. That doesn't mean we want a bunch of tiny commits.
+When working on a set of unpushed revs, we generally treat the stack as a whole as the unit of work rather than one commit at a time. The goal is the most logical, coherent, and reviewable set of commits to end up pushed. That doesn't mean we want a bunch of tiny commits.
 
-- Within a turn, squash, split, rebase, describe and abandon the revs you've made freely to get the clearest result.
+- Within a turn, squash, split, rebase, describe, and abandon the revs you've made freely to get the clearest result.
 - While the user is still giving feedback on a rev, put follow-up edits in that same rev, not a new one; they're reviewing it as a whole. Once they've moved on, it's settled, and a later change to it goes on top: make the change, let the user review it as its own diff, and squash it in when they say to. Keep the working copy at the tip. If you need a different rev checked out, use a workspace instead of moving it.
 - Pushed revs are outside the stack. Rewriting them means a force-push, which makes it hard for others to follow along on GitHub, so a change to a pushed rev becomes a new rev on top instead. Squash into pushed revs only when the user decides to force-push.
 - A squash or rebase can conflict with later revs that touch the same lines. Resolve conflicts that are straightforward and follow from what the user asked for. Mention a resolution when the user would want to know, such as when it changed a later rev in a way they didn't ask for.
 - Undoing your own edits with `jj restore` is routine. Ask before a restore that would discard edits the user made.
-- In auto mode, these points decide whether a squash, rebase, abandon or restore is fine. The subcommand alone isn't a reason to stop; what matters is whether it rewrites pushed revs, changes a settled rev without the user saying so, or discards the user's edits.
+- In auto mode, these points decide whether a squash, rebase, abandon, or restore is fine. The subcommand alone isn't a reason to stop; what matters is whether it rewrites pushed revs, changes a settled rev without the user saying so, or discards the user's edits.
 
 Commands and conventions:
 
@@ -113,7 +114,7 @@ Commands and conventions:
 - When fixing a bug, prefer a red-green workflow where reasonable: write a failing test that reproduces the bug first, confirm it fails for the expected reason, then implement the fix and watch it go green.
 - When giving a list of problems or suggestions in, e.g., a code review, number the suggestions so the user can refer to them easily.
 - To show me an image (a screenshot, a plot, a render), run `show-image <path>` so it opens in Preview, rather than only giving the path. It takes `.png`, `.jpg` and `.gif` files only, and runs outside the sandbox, where plain `open` is blocked.
-- In commands that delete or move files (`rm`, `mv`, `cp -R` into an existing dir), write every path out literally: no shell variables, globs, brace expansion or arrays, even when the path is a long scratchpad dir. The auto mode classifier can't see what `rm -rf $S/foo-{a,b}` or `rm "${DEL[@]}"` resolves to, so it blocks the call.
+- In commands that delete or move files (`rm`, `mv`, `cp -R` into an existing dir), write every path out literally: no shell variables, globs, brace expansion, or arrays, even when the path is a long scratchpad dir. The auto mode classifier can't see what `rm -rf $S/foo-{a,b}` or `rm "${DEL[@]}"` resolves to, so it blocks the call.
 
 ### Working with GitHub
 
