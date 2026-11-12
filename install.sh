@@ -214,4 +214,9 @@ fi
 # private dotfiles (separate private repo, not required)
 if [ -d "$HOME/repos/dotfiles-private" ]; then
   "$HOME/repos/dotfiles-private/install.sh"
+  # Link it in as private/ so editors opened here can reach both repos. It's
+  # excluded per-repo because this repo's .gitignore is the global one, and
+  # .ignore un-ignores it for helix's file picker and search.
+  ln -sfn ../dotfiles-private private
+  grep -qx /private .git/info/exclude || echo /private >> .git/info/exclude
 fi

@@ -1,0 +1,3 @@
+# private/ links to the private dotfiles repo (see install.sh). It's excluded
+# from git, but tools that read .ignore, like helix's file picker, should show it.
+!/private
