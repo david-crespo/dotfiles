@@ -101,6 +101,10 @@ function clod() { # personal
   CLAUDE_CONFIG_DIR=~/.claude-personal command claude "$@"
 }
 
+# Temporary: Code Mode (experimental) on
+function cclod() { CLAUDE_CODE_EXPERIMENTAL_CODE_MODE=1 clod "$@" }
+function cclox() { CLAUDE_CODE_EXPERIMENTAL_CODE_MODE=1 clox "$@" }
+
 # The picker and create hand back a directory to cd into on fd 3, leaving
 # stdout on the terminal
 function jjw() {
