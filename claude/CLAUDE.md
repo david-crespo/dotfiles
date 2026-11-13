@@ -80,6 +80,7 @@ Commands and conventions:
 - `claude` calls you start, in any directory, use this session's account because they inherit `CLAUDE_CONFIG_DIR`. Don't run them with a stripped environment (`env -i`, clean-env wrappers), which falls back to the default config. `claude auth status` shows which account a call will use. This doesn't hold for processes started through Rex (`rex run`, `rex send`), which get the Rex server's environment, not yours. There, use `clod` or `clox`, or set `CLAUDE_CONFIG_DIR` explicitly.
 
 - To get a read from a model outside Claude (Gemini, OpenAI), use the `ai-cli` skill. When the user names a model, use that one.
+- Unless you are Gemini Carbon, ask Carbon (through the `ai-cli` skill) to review any prose you write for human readers, such as PR and issue bodies, code comments, and docs, before you finish it. Chat replies are exempt. Give it your draft, the facts behind it, and the writing rules in this file.
 
 ### Browser interaction (frontend dev work)
 
