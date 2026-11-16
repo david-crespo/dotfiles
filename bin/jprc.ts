@@ -3,7 +3,7 @@
 import $ from "@david/dax"
 import { Command, ValidationError } from "@cliffy/command"
 import { getGitHubRepoSlug } from "./lib/github.ts"
-import { bookmarksInLogOrder } from "./lib/jj.ts"
+import { bookmarksInLogOrder, revsetNonEmpty } from "./lib/jj.ts"
 
 // Tuned against real console and omicron branch names. Size labels on commits
 // matter as much as the wording: without them, small newest commits like "fix
@@ -117,7 +117,17 @@ await new Command()
       opts,
     )
 
-    await $`jj git push --named ${bookmark}=${r}`.printCommand()
+    // A bookmark that already exists (made early so the PR body could link to
+    // the branch, say) is pushed as is. --named refuses an existing name.
+    const existing = `bookmarks(exact:${JSON.stringify(bookmark)})`
+    if (await revsetNonEmpty(existing)) {
+      if (!(await revsetNonEmpty(`${existing} & (${r})`))) {
+        throw new ValidationError(`Bookmark '${bookmark}' exists but is not at ${r}.`)
+      }
+      await $`jj git push --bookmark ${bookmark}`.printCommand()
+    } else {
+      await $`jj git push --named ${bookmark}=${r}`.printCommand()
+    }
     // gh needs --repo because there's no .git dir in jj worktrees
     const repo = await getGitHubRepoSlug()
     const args = ["--head", bookmark, "--base", base, "--repo", repo]
