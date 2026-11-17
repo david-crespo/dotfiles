@@ -1,0 +1,6 @@
+{
+  "name": "agent-rows",
+  "version": "0.1.0",
+  "description": "Two-line rows in the subagent list: type, task, elapsed time, model, cost, latest action, and a note when the agent goes quiet",
+  "author": { "name": "David Crespo" }
+}
