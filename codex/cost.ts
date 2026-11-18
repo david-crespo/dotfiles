@@ -5,6 +5,7 @@ import { createInterface } from "node:readline"
 // https://developers.openai.com/api/docs/pricing
 // https://developers.openai.com/api/docs/models/gpt-6.1-sol
 // https://developers.openai.com/api/docs/models/gpt-6-astra
+// https://developers.openai.com/api/docs/models/gpt-6.2-astra
 // https://developers.openai.com/api/docs/guides/prompt-caching
 type Price = {
   input: number
@@ -16,12 +17,19 @@ type Price = {
   flex?: boolean
 }
 
+const luna: Price = { input: 0.2, cached: 0.02, output: 1.2, writes: true, long: true, fast: 2, flex: true }
+
 const prices: Record<string, Price> = {
+  "gpt-6.2-astra": { input: 8, cached: 0.4, output: 40, writes: true, long: true, fast: 2 },
   "gpt-6-astra": { input: 10, cached: 1, output: 50, writes: true, long: true, fast: 2, flex: true },
   "gpt-6.1-sol": { input: 2, cached: 0.1, output: 10, writes: true, long: true, fast: 2, flex: true },
   "gpt-5.6-sol": { input: 4, cached: 0.4, output: 20, writes: true, long: true, fast: 2, flex: true },
   "gpt-5.6-terra": { input: 2, cached: 0.2, output: 12, writes: true, long: true, fast: 2, flex: true },
-  "gpt-5.6-luna": { input: 0.2, cached: 0.02, output: 1.2, writes: true, long: true, fast: 2, flex: true },
+  "gpt-5.6-luna": luna,
+  // Codex's approval reviewer. OpenAI doesn't say which model it is; as of
+  // 2026-11 it appears to be gpt-5.6-luna:
+  // https://byteiota.com/codex-cli-v0-146-1-auto-review-moves-to-gpt-5-6-luna-costs-drop-12x/
+  "codex-auto-review": luna,
   "gpt-5.5": { input: 5, cached: 0.5, output: 30, long: true, fast: 2.5, flex: true },
   "gpt-5.4": { input: 2.5, cached: 0.25, output: 15, long: true, fast: 2, flex: true },
   "gpt-5.4-mini": { input: 0.75, cached: 0.075, output: 4.5, fast: 2, flex: true },

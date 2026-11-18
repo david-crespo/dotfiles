@@ -25,6 +25,11 @@ test("prices GPT-6.1 Sol cache reads, writes, tiers, and long context", () => {
     .toBeCloseTo(2.175048, 8)
 })
 
+test("prices codex-auto-review as GPT-5.6 Luna", () => {
+  const usage = { input_tokens: 15981, cached_input_tokens: 0, output_tokens: 101 }
+  expect(requestCost("codex-auto-review", null, usage)).toBeCloseTo(0.0033174, 8)
+})
+
 test("prices Fast, Flex, dated models, and the long-context boundary", () => {
   const usage = { input_tokens: 272_000, cached_input_tokens: 0, output_tokens: 1000 }
   expect(requestCost("gpt-6-astra", "priority", usage)).toBeCloseTo(5.54)
