@@ -63,6 +63,10 @@ Commands and conventions:
 - Always use nextest for running tests (e.g., `cargo nextest run` instead of `cargo test`).
 - When testing something in a single Rust file (a quick experiment, reproducing a bug, checking an API), use cargo script rather than scaffolding a project: `cargo +nightly -Zscript foo.rs`. Declare any deps in a frontmatter block at the top of the file (`---\n[dependencies]\n...\n---`). Still nightly-only as of mid-2026 but on track to stabilize.
 
+### TypeScript projects
+
+- Use `ts-pattern` for exhaustive matches when appropriate.
+
 ### Skills
 
 - Place project-specific skills in-repo at `.claude/skills/<skill-name>/SKILL.md`.
@@ -81,7 +85,8 @@ Commands and conventions:
 - `claude` calls you start, in any directory, use this session's account because they inherit `CLAUDE_CONFIG_DIR`. Don't run them with a stripped environment (`env -i`, clean-env wrappers), which falls back to the default config. `claude auth status` shows which account a call will use. This doesn't hold for processes started through Rex (`rex run`, `rex send`), which get the Rex server's environment, not yours. There, use `clod` or `clox`, or set `CLAUDE_CONFIG_DIR` explicitly.
 
 - To get a read from a model outside Claude (Gemini, OpenAI), use the `ai-cli` skill. When the user names a model, use that one.
-- Unless you are Gemini Carbon, ask Carbon (through the `ai-cli` skill) to review any prose you write for human readers, such as PR and issue bodies, code comments, and docs, before you finish it. Chat replies are exempt. Give it your draft, the facts behind it, and the writing rules in this file.
+- Unless you are Gemini Carbon, ask Carbon (through the `ai-cli` skill) to review any prose you write for human readers, such as PR and issue bodies, code comments, and docs, before you finish it. Chat replies are exempt. Give it your draft, the facts behind it, and the writing rules in this file. For a PR, an issue, or an operational document, start from the `write` skill, which covers both the drafting and the Carbon review.
+- If you are a top-level Fable session, try to do most implementation work through Opus subagents unless it's small enough that it's not worth spinning up a whole subagent. Prefer Fable for design and review.
 
 ### Browser interaction (frontend dev work)
 
@@ -117,6 +122,7 @@ Commands and conventions:
 - When giving a list of problems or suggestions in, e.g., a code review, number the suggestions so the user can refer to them easily.
 - To show me an image (a screenshot, a plot, a render), run `show-image <path>` so it opens in Preview, rather than only giving the path. It takes `.png`, `.jpg` and `.gif` files only, and runs outside the sandbox, where plain `open` is blocked.
 - In commands that delete or move files (`rm`, `mv`, `cp -R` into an existing dir), write every path out literally: no shell variables, globs, brace expansion, or arrays, even when the path is a long scratchpad dir. The auto mode classifier can't see what `rm -rf $S/foo-{a,b}` or `rm "${DEL[@]}"` resolves to, so it blocks the call.
+- Stop a process only by its exact PID, never by criteria that could match other processes (`pkill`, `killall`, or `pgrep` or `ps | grep` piped into `kill`). For a process you started, get the PID at launch (`$!` or a pid file) or from the port it listens on (`lsof -ti tcp:<port> -sTCP:LISTEN`), confirm the expected command with `ps -p <pid> -o command=`, and run `kill <pid>`. For any other process, or one you can't identify this way, ask first. Include this rule in the brief of any subagent that starts a server or background process.
 
 ### Working with GitHub
 
