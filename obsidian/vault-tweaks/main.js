@@ -199,6 +199,30 @@ module.exports = class VaultTweaks extends Plugin {
       "date_end",
       "calendar-check",
     )
+    this.addCommand({
+      id: "prepend-today",
+      name: "Prepend today",
+      icon: "heading-2",
+      editorCallback: (editor) => this.insertDatedHeading(editor),
+    })
+  }
+
+  // Starts a session log entry: puts `## YYYY-MM-DD` for today at the top of
+  // the note, below any frontmatter, followed by three blank lines. The cursor
+  // goes on the middle one, which leaves a blank line on each side of the
+  // entry's text. The day runs until 2am, so an entry written after midnight
+  // gets the date of the evening it belongs to.
+  insertDatedHeading(editor) {
+    let line = 0
+    if (editor.getLine(0) === "---") {
+      const end = editor.getValue().split("\n").indexOf("---", 1)
+      if (end > 0) line = end + 1
+    }
+    // Frontmatter with nothing after it, not even a newline
+    if (line > editor.lastLine()) editor.replaceRange("\n", { line, ch: 0 })
+    editor.replaceRange(`## ${moment().subtract(2, "hours").format("YYYY-MM-DD")}\n\n\n\n`, { line, ch: 0 })
+    editor.setCursor({ line: line + 2, ch: 0 })
+    editor.focus()
   }
 
   // Sets a date property on the note being edited (including a note open in a
