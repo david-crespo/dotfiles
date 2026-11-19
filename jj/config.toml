@@ -175,3 +175,6 @@ separate(" ",
   ),
 )
 '''
+
+[spr]
+branchPrefix = "spr/"
