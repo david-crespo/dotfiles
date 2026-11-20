@@ -133,6 +133,8 @@ watch = [
   'jj watch',
 ]
 spr = ["util", "exec", "--", "jj-spr"]
+# jjack from its checkout, since it isn't installed globally
+ack = ["util", "exec", "--", "zsh", "-c", 'node ~/repos/jjack/jjack.ts "$@"', "jj ack"]
 # merge trunk into rev. doesn't move any bookmarks
 mm = ["util", "exec", "--", "zsh", "-c", '''
   jj new "$1" 'trunk()' -m 'merge trunk' && jj new

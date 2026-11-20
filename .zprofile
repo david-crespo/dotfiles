@@ -55,6 +55,7 @@ alias ska="node ~/oxide/skepsis/cli.ts --send 'jq -r .prompt | ah message send' 
 # For the ah server, which can't see aliases: the stack page's diff buttons run skepsis
 export AH_SKEPSIS="node $HOME/oxide/skepsis/cli.ts"
 alias koine="node ~/oxide/koine/koine.ts"
+alias jjack="node ~/repos/jjack/jjack.ts"
 alias aio="ai --profile oxide" # ai with work API keys
 alias rfd-local='LOCAL_RFD_REPO=~/oxide/rfd npm --prefix ~/oxide/rfd-site run dev'
 
