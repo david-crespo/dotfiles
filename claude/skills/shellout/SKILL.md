@@ -1,6 +1,6 @@
 ---
 name: shellout
-description: How to delegate a self-contained task to a cheaper pseudo-subagent via `codex exec` (OpenAI models; default gpt-5.6-sol). Use ONLY when the user explicitly invokes /shellout or names codex as the runner — not for general subagent or delegation requests.
+description: How to delegate a self-contained task to a cheaper pseudo-subagent via `codex exec` (OpenAI models; default gpt-5.6-sol), or to get a second-opinion review from Codex. Use ONLY when the user explicitly invokes /shellout, names codex as the runner, or asks for a Codex or GPT review — not for general subagent or delegation requests.
 ---
 
 # shellout: codex as a pseudo-subagent
@@ -77,6 +77,25 @@ resumed turns, so don't price it per turn by hand.
 Nothing meaningful is lost by ending the process between turns: the history is
 replayed from disk, so the model sees the same prefix and server-side prompt
 caching still applies if the follow-up comes within the cache window.
+
+## Second-opinion reviews
+
+For a review of a diff or of code, the point is the strongest independent read,
+so don't use the cheap default. Run with `-s read-only`, no `-m` (the default in
+`~/.codex/config.toml` is the user's current top model), and
+`-c model_reasoning_effort=xhigh`. Read the model's id from that config and tell
+the user which one ran. Repeat the same flags on `resume`.
+
+- For a diff, write it to a file (`jj diff -r 'fork_point(trunk() | @)..@'` when
+  the user says "this change") and point the prompt at the file.
+- Say in the prompt that it's read-only, that it should describe any test it
+  wants run so you can run it and report back, and that it should skip style.
+- Check each finding against the code before passing it on. Push back or ask
+  for detail on the same thread, two rounds at most.
+- Report what's worth fixing with file and line, what you looked into and
+  dismissed, and where you and Codex disagree.
+
+A review can take several minutes: run it in the background.
 
 ## Running from Claude Code
 
