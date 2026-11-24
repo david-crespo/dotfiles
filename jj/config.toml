@@ -78,16 +78,12 @@ delta = ["--ignore-working-copy", "util", "exec", "--", "bash", "-c", '''
   width=${COLUMNS:-80}
   if [ -t 1 ]; then read -r _ width < <(stty size </dev/tty); fi
 
-  # --width keeps Delta from formatting a preview for the outer terminal.
-  args=(--width="$width")
-  # --side-by-side needs enough room for two columns; match the 165-column
-  # threshold previously used by the ordinary jj pager.
-  if [ "$width" -ge 165 ]; then args+=(--side-by-side); fi
-
+  # --width keeps Delta from formatting a preview for the outer terminal, and
+  # side-by-side's minimum width in .gitconfig applies to it.
   # Forward pager options: jjui previews use --paging=never because jjui
   # handles scrolling; the full-screen diff uses --pager 'less -R' to keep
   # even a short diff open until quit, displaying ANSI colors correctly.
-  exec delta "${args[@]}" "$@"
+  exec delta --width="$width" "$@"
   ''', "jj delta"]
 # Run a jj command through the filter. --no-pager avoids formatting twice;
 # --paging=never leaves scrolling to jjui's preview pane.

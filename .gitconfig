@@ -22,6 +22,9 @@ light = false   # set to true if you're in a terminal w/ a light background colo
 # finite cap bounds the blast radius of pathological one-liners (minified JS,
 # base64 blobs).
 wrap-max-lines = 50
+# side-by-side needs room for two columns, so only use it at 165+ columns (or
+# --width, which `jj delta` passes for jjui's preview pane).
+side-by-side = 165
 # Ghostty erases the last cell when a line exactly fills the width and is
 # followed by clear-to-EOL. Pad with spaces instead.
 # https://github.com/dandavison/delta/issues/1021
