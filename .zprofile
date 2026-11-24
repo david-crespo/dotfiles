@@ -336,7 +336,26 @@ function ghpr() {
 }
 
 alias prc='git push -u && gh pr create --web'
-alias prv='gh pr view --web'
+# open a PR in the browser. With no args in a jj repo, use the closest bookmark
+# at or below @ (see curr_bookmark), which must track origin. Otherwise this is
+# plain gh pr view --web.
+function prv() {
+  if [[ $# -gt 0 ]] || ! jj root --ignore-working-copy &>/dev/null; then
+    gh pr view --web "$@"
+    return
+  fi
+  local b
+  b=$(curr_bookmark)
+  if [[ -z "$b" ]]; then
+    echo "prv: no bookmark at or below @" >&2
+    return 1
+  fi
+  if [[ -z "$(jj bookmark list --ignore-working-copy --tracked --remote origin "exact:$b" -T 'if(remote, name ++ "\n")')" ]]; then
+    echo "prv: bookmark $b does not track origin" >&2
+    return 1
+  fi
+  gh pr view "$b" --web
+}
 
 function oxdocs() {
   (cd ~/oxide/docs/content && claude "/answer $*")
