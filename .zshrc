@@ -70,7 +70,9 @@ function set_title() {
   # own pane as a shell. An interactive zsh an agent runs passes this check;
   # ah drops its report, because its env has an agent session id.
   if [[ -o interactive && -n $REX_BLOCK && $TERM_PROGRAM == rex ]] && (( $+commands[ah] )); then
-    ah hook shell "$title" >/dev/null 2>&1 &!
+    # No terminal on stdin: node resets the terminal's mode when it exits, which
+    # would undo the raw mode of a TUI started right after a cd.
+    ah hook shell "$title" >/dev/null 2>&1 </dev/null &!
   fi
   # Titles the pane header
   echo -ne "\033]0;$title\007"
