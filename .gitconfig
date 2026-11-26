@@ -11,6 +11,13 @@ defaultRemote = origin
 pager = delta --dark
 excludesFile = ~/.gitignore
 
+# Diffs open in skepsis's terminal reviewer, as in jj/config.toml. Everything
+# else, including log, keeps core.pager: the reviewer prints output that isn't
+# a patch and exits, so a long log would not be paged.
+[pager]
+diff = node /Users/david/oxide/skepsis/dist/cli.js --tui --send 'jq -r .prompt | ah message send'
+show = node /Users/david/oxide/skepsis/dist/cli.js --tui --send 'jq -r .prompt | ah message send'
+
 [interactive]
 diffFilter = delta --color-only
 

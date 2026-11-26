@@ -33,6 +33,15 @@ diff-editor = ":builtin"
 merge-editor = "vscode"
 diff-formatter = ":git"
 
+# Diffs open in skepsis's terminal reviewer: mark hunks viewed and send
+# comments on lines to an agent. It prints and exits when the output is piped
+# or isn't a patch (--stat, --summary). Before it, this was jjr, drawn by Delta:
+#   pager = ["jjr", "--send", "jq -r .prompt | ah message send"]
+[[--scope]]
+--when.commands = ["diff", "show", "interdiff"]
+[--scope.ui]
+pager = ["node", "/Users/david/oxide/skepsis/dist/cli.js", "--tui", "--send", "jq -r .prompt | ah message send"]
+
 [snapshot]
 # Agents rewrite revs from other workspaces; update this one's files to match
 # instead of failing with "working copy is stale".

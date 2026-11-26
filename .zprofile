@@ -52,6 +52,8 @@ alias jsq="jj squash"
 alias doc="ah tool doc open"
 alias sk="node ~/oxide/skepsis/cli.ts --open-cmd 'ah tool page --name skepsis'"
 alias ska="node ~/oxide/skepsis/cli.ts --send 'jq -r .prompt | ah message send' --open-cmd 'ah tool page --name skepsis'"
+alias skt="node ~/oxide/skepsis/cli.ts --tui --send 'jq -r .prompt | ah message send'"
+
 # For the ah server, which can't see aliases: the stack page's diff buttons run skepsis
 export AH_SKEPSIS="node $HOME/oxide/skepsis/cli.ts"
 alias koine="node ~/oxide/koine/koine.ts"
