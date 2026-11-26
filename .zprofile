@@ -106,6 +106,15 @@ function clod() { # personal
 function cclod() { CLAUDE_CODE_EXPERIMENTAL_CODE_MODE=1 clod "$@" }
 function cclox() { CLAUDE_CODE_EXPERIMENTAL_CODE_MODE=1 clox "$@" }
 
+alias opus="clod --remote-control --model opus"
+alias fable="clod --remote-control --model fable"
+
+# The long-running agent that starts other sessions (the front-door skill).
+# Opus, because it mostly resumes from a cold cache.
+function frontdoor() {
+  (cd ~/repos/dotfiles && clod --remote-control 'front door' --model opus /front-door)
+}
+
 # The picker and create hand back a directory to cd into on fd 3, leaving
 # stdout on the terminal
 function jjw() {
