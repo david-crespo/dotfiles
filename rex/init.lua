@@ -126,3 +126,8 @@ rex.action{
   end,
 }
 rex.bind("cmd+shift+l", "agent_layout")
+
+-- let helix resume on rex server restart
+rex.set("resume.trust.hx", {
+  command = { "hx", "--resume", rex.match.under("~/.local/state/helix/resume") },
+})
