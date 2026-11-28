@@ -200,6 +200,8 @@ fi
 # ah, the agent host (separate repo, not required)
 if [ -d "$HOME/repos/ah" ]; then
   ln -sf "$HOME/repos/ah/ah.ts" ~/.local/bin/ah
+  mkdir -p ~/.config/opencode/plugins
+  ln -sfn "$HOME/repos/ah/opencode" ~/.config/opencode/plugins/ah
 fi
 
 # llm-cli (separate repo, not required). A symlink rather than `npm link`,
