@@ -1,5 +1,5 @@
--- Rex config, ported from ../ghostty/config. Appearance (theme, font, cell
--- height, padding, inactive pane fade) lives in the app's Settings, not here.
+-- Rex config. Appearance (theme, font, cell height, padding, inactive pane
+-- fade) and the quick terminal live in the app's Settings, not here.
 -- Reload with `rex config reload`.
 --
 -- Rex's agent SessionStart hooks in claude/settings.json and codex/hooks.json
