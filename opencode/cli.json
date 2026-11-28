@@ -11,6 +11,9 @@
     "scrollbar": false,
     "thinking": "hide"
   },
+  "mini": {
+    "thinking": "hide"
+  },
   "tabs": {
     "mode": "off"
   },
