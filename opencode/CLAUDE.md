@@ -38,3 +38,22 @@ providers in the allowlist host the model so fallback stays within the trusted
 set); if none host the model, fail closed. Providers that have not met the bar
 in the past: **Z.AI** (Singapore HQ, consumer policy permits training) and **Io
 Net** (US HQ but decentralized; prompts run on third-party GPU nodes).
+
+## iOS app over Tailscale
+
+Pair the OpenCode iOS app through `tailscale serve` instead of `opencode pair --remote`, which turns on OpenTunnel and exposes the server to the internet. OpenCode's background service already listens only on `127.0.0.1:49374` (the macOS/Linux default port).
+
+One-time setup per machine (`tailscaled` persists `--bg` routes across reboots; port `49374` mirrors the local port and leaves `:443` free):
+
+```sh
+tailscale serve --bg --https=49374 http://127.0.0.1:49374
+```
+
+To pair a device, or to re-pair when a 30-day session expires:
+
+```sh
+host=$(tailscale status --json | jq -r '.Self.DNSName | rtrimstr(".")')
+opencode pair --url "https://$host:49374"
+```
+
+All normal `opencode` runs share the background service, so sessions appear in the iOS app automatically. Only `opencode --standalone` runs a private server.
