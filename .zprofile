@@ -63,33 +63,55 @@ alias rfd-local='LOCAL_RFD_REPO=~/oxide/rfd npm --prefix ~/oxide/rfd-site run de
 
 vpnip() { ifconfig | awk '/^[a-z]/ {i=$1} /inet / && i ~ /^utun/ {print $2; exit}'; }
 
-# Use the personal Max account (see ~/.claude-personal in install.sh) under
-# ~/repos and the work account everywhere else. jjw workspaces live in
-# ~/jj-workspaces, so resolve them to their main repo first. An explicit
-# CLAUDE_CONFIG_DIR wins.
+# Two Claude Code accounts (see install.sh). Work (clox) is the default
+# ~/.claude (CLAUDE_CONFIG_DIR unset). Personal (clod) is ~/.claude-personal.
+# The repos in the private dotfiles' claude/work-repos, one path per line, use
+# work. Everything else uses personal. A nested `claude` (CLAUDECODE set) uses
+# the session's account, which for work has CLAUDE_CONFIG_DIR unset.
 function claude() {
-  if [[ -n "$CLAUDE_CONFIG_DIR" ]]; then
+  if _claude_needs_work; then
+    if [[ -n "$CLAUDECODE" && "$CLAUDE_CONFIG_DIR" == ~/.claude-personal ]]; then
+      echo "claude: this repo needs the work account; this session uses personal" >&2
+      return 1
+    fi
+    clox "$@"
+  elif [[ -n "$CLAUDE_CONFIG_DIR" || -n "$CLAUDECODE" ]]; then
     command claude "$@"
-    return
+  else
+    clod "$@"
   fi
+}
+
+# Whether the current directory is in a work repo. jjw workspaces are in
+# ~/jj-workspaces, so resolve them to their main repo first.
+function _claude_needs_work() {
+  local list=~/repos/dotfiles-private/claude/work-repos
+  [[ -f "$list" ]] || return 1
   local dir="$PWD"
   local root
   root="$(jj root --ignore-working-copy 2>/dev/null)"
-  # in a secondary workspace, .jj/repo is a file pointing at the main repo's
+  # In a secondary workspace, .jj/repo is a file with the path to the main
+  # repo's .jj/repo.
   if [[ -n "$root" && -f "$root/.jj/repo" ]]; then
     dir="$root/.jj/$(<"$root/.jj/repo")"
     dir="${dir:A}"
   fi
-  if [[ "$dir" == ~/repos/* ]]; then
-    clod "$@"
-  else
-    clox "$@"
-  fi
+  local repo
+  for repo in ${(f)"$(<"$list")"}; do
+    repo="${repo/#\~/$HOME}"
+    [[ "$dir" == "$repo" || "$dir" == "$repo"/* ]] && return 0
+  done
+  return 1
 }
 
-# Force an account regardless of directory
-function clox() { command claude "$@" } # work
+# Force an account, overriding the directory and any inherited
+# CLAUDE_CONFIG_DIR (except `clod` in work repos).
+function clox() { env -u CLAUDE_CONFIG_DIR claude "$@" } # work
 function clod() { # personal
+  if _claude_needs_work; then
+    echo "clod: this repo needs the work account; use clox" >&2
+    return 1
+  fi
   # The theme lives in settings.json, so the personal settings are the shared
   # ones plus the theme, rebuilt on each launch to pick up shared edits. The
   # private repo's settings-personal.json, if there, adds deny rules that only
