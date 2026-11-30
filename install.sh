@@ -85,6 +85,8 @@ ln -sf "$PWD/bin/tseval.ts" ~/.local/bin/tseval
 ln -sf "$PWD/bin/tsq.ts" ~/.local/bin/tsq
 ln -sf "$PWD/bin/clip" ~/.local/bin/clip
 ln -sf "$PWD/bin/show-image.sh" ~/.local/bin/show-image
+# The logger itself is installed by hand with chordlog/setup.sh
+ln -sf "$PWD/chordlog/report.ts" ~/.local/bin/chordlog-report
 
 ln -sf "$PWD/bin/brew-outdated.sh" ~/.local/bin/brew-outdated
 
