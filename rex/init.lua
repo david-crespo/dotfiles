@@ -16,24 +16,22 @@ local function runs_helix(block_id)
   return fg and (fg.argv0 == "hx" or fg.name == "hx") or false
 end
 
--- Like Ghostty's performable: move focus if there is a pane in that direction,
--- otherwise let the key through to the terminal (e.g. ctrl+l to clear). Helix
--- never gets it, so it doesn't delete or kill text in insert mode at the edge.
--- In Rex, its C-w v and s open Rex panes (../helix/helix.scm); any helix
--- splits it does have move with C-w hjkl.
-local function focus_or_pass(direction)
-  return function(ctx)
-    local view = rex.session.view{}
-    if view == nil then return false end
-    local result = rex.session.focus_direction{ direction = direction }
-    local moved = result ~= nil and result.revision ~= view.revision
-    return moved or runs_helix(ctx and ctx.block_id)
-  end
+-- Pane focus is on Command, a thumb key, to keep the left pinky off Control.
+-- cmd+h replaces the macOS Hide shortcut. In Rex, helix's C-w v and s open
+-- Rex panes (../helix/helix.scm); any helix splits it does have move with
+-- C-w hjkl.
+rex.bind("cmd+h", "pane.focus.left")
+rex.bind("cmd+j", "pane.focus.down")
+rex.bind("cmd+k", "pane.focus.up")
+rex.bind("cmd+l", "pane.focus.right")
+
+-- Pane focus used to be ctrl+hjkl. Swallow h, j, and k so the old habit
+-- doesn't delete a character, run the command line (ctrl+j is Return), or
+-- kill text. ctrl+l still clears the screen outside helix.
+for _, key in ipairs{ "h", "j", "k" } do
+  rex.bind("ctrl+" .. key, function() return true end)
 end
-rex.bind("ctrl+h", focus_or_pass("left"))
-rex.bind("ctrl+j", focus_or_pass("down"))
-rex.bind("ctrl+k", focus_or_pass("up"))
-rex.bind("ctrl+l", focus_or_pass("right"))
+rex.bind("ctrl+l", function(ctx) return runs_helix(ctx and ctx.block_id) end)
 
 -- Cmd keys bound in ../helix/init.scm that are also app shortcuts: send them
 -- to helix as kitty keyboard protocol (modifier 9 is super) and do the app's
@@ -49,28 +47,23 @@ local function helix_or(ctx, args)
     rex.client.queue(args.fallback)
   end
 end
-local helix_or_args = { letter = "string", fallback = "string?" }
 rex.action{
   name = "helix_or",
   title = "Send Cmd Key to Helix or Fall Back",
-  args = helix_or_args,
-  run = helix_or,
-}
--- For keys like cmd+k (select_line_above) that should repeat while held.
-rex.action{
-  name = "helix_or_repeat",
-  title = "Send Cmd Key to Helix or Fall Back, Repeating",
-  args = helix_or_args,
-  repeats = true,
+  args = { letter = "string", fallback = "string?" },
   run = helix_or,
 }
 rex.bind("cmd+w", "helix_or", { letter = "w", fallback = "client.close" })
-rex.bind("cmd+k", "helix_or_repeat", { letter = "k" })
 rex.bind("cmd+r", "helix_or", { letter = "r" })
 
 -- auto covers me pretty much all the time
 rex.bind("cmd+d", "pane.split.auto")
 rex.bind("alt+shift+d", "pane.split.up")
+
+-- The default is cmd+shift+enter. Without Shift, the left pinky stays out.
+rex.bind("cmd+enter", "pane.zoom")
+-- Swallow the old key. Unbound, it reaches the shell as an escape sequence.
+rex.bind("cmd+shift+enter", function() return true end)
 
 -- Ghostty sent esc:w (alt+w)
 rex.bind("cmd+backspace", "pane.send_key", { key = "alt+w" })
