@@ -13,11 +13,12 @@ ghclone() {
   local org repo_name target_dir
 
   if [[ "$1" == https://github.com/* ]]; then
-    local path="${1#https://github.com/}"
-    path="${path%.git}"
-    path="${path%/}"
-    org="${path%%/*}"
-    repo_name="${path#*/}"
+    # not `path`: zsh ties that to PATH, so a local one hides jj
+    local repo_path="${1#https://github.com/}"
+    repo_path="${repo_path%/}"
+    repo_path="${repo_path%.git}"
+    org="${repo_path%%/*}"
+    repo_name="${repo_path#*/}"
   elif [[ "$1" == */* ]]; then
     org="${1%%/*}"
     repo_name="${1#*/}"
