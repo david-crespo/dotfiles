@@ -86,6 +86,7 @@ Commands and conventions:
 
 - To get a read from a model outside Claude (Gemini, OpenAI), use the `ai-cli` skill. When the user names a model, use that one.
 - Unless you are Gemini Carbon, ask Carbon (through the `ai-cli` skill) to review any prose you write for human readers, such as PR and issue bodies, code comments, and docs, before you finish it. Chat replies are exempt. Give it your draft, the facts behind it, and the writing rules in this file. For a PR, an issue, or an operational document, start from the `write` skill, which covers both the drafting and the Carbon review.
+- When the user asks for another agent (OpenCode, Codex, another Claude) to review or do a piece of work in a repo, lean toward starting a real session in a Rex tab over a headless run (`opencode run`, `codex exec`, `claude -p`). Check the `front-door` and `rex` skills for how. The user can watch a real session and message it while it works, and a headless run can't take a follow-up until it finishes. Headless is still right for the fresh-read and `ai-cli` cases above and for anything the `shellout` skill covers.
 - If you are a top-level Fable session, try to do most implementation work through Opus subagents unless it's small enough that it's not worth spinning up a whole subagent. Prefer Fable for design and review.
 
 ### Browser interaction (frontend dev work)
