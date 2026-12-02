@@ -144,10 +144,14 @@ and confirm that nothing is added.
 
 `report.ts` runs on Node 24 or later, with no dependencies. It prints the most
 frequent chords per app. "Per day" means per day that has a log file. For each
-modifier it prints the holds per day, how
-many had no keys in them (taps), the keys per hold, and how long the holds
-lasted. It also prints how often the left pinky's own keys (`a`, `q`, `z`,
-and backtick) were pressed, as a share of all key presses.
+modifier it prints the holds per day, how many had no keys in them (taps), the
+keys per hold, and how long the holds lasted. A tap of the physical left
+Control key, which Karabiner turns into the dictation toggle, is not counted as
+a hold. In the log it is a left Control hold with no keys, under a second long,
+and with no Escape right after it (a tap of Caps Lock, the other Control key,
+has one). The number of taps left out is printed under the table. It also
+prints how often the left pinky's own keys (`a`, `q`, `z`, and backtick) were
+pressed, as a share of all key presses.
 
 The "By day" table has one row per day, for following a change in habits or
 key bindings. Its rates are per 1,000 key presses, since some days have more

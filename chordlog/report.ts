@@ -108,7 +108,19 @@ const shown = (e: { app?: string }) =>
   !e.app ||
   e.app !== "unknown" && (!excluded.has(e.app) && !excluded.has(appName({ app: e.app })))
 const keys = entries.filter((e) => "key" in e).filter(shown)
-const holds = entries.filter((e) => "hold" in e).filter(shown)
+// With Karabiner, the physical left Control key and Caps Lock both send left
+// Control while down. Tapped alone within Karabiner's one-second window, left
+// Control sends F18 (the dictation toggle) and Caps Lock sends Escape. Both
+// taps are logged as a left Control hold with no keys, and F18 is not logged.
+// So a left Control hold with no keys, under a second long, and with no
+// Escape within 300 ms is a dictation tap. It isn't a pinky press, so it is
+// left out of the holds.
+const escapes = keys.filter((e) => e.key === "escape").map((e) => e.t)
+const isDictationTap = (e: { hold: string; ms: number; keys: number; t: number }) =>
+  e.hold === "lctrl" && e.keys === 0 && e.ms < 1000 &&
+  !escapes.some((t) => Math.abs(t - e.t) < 300)
+const allHolds = entries.filter((e) => "hold" in e).filter(shown)
+const holds = allHolds.filter((e) => !isDictationTap(e))
 
 console.log(
   `${files.length} day(s): ${files[0].slice(0, 10)} to ${files.at(-1)!.slice(0, 10)}`,
@@ -153,6 +165,11 @@ table(
       (total / 60_000 / files.length).toFixed(1),
     ]
   }),
+)
+
+const dictationTaps = allHolds.length - holds.length
+console.log(
+  `  Left out: ${perDay(dictationTaps)} dictation taps per day (left Control alone)`,
 )
 
 // Hourly totals of the keys the left pinky types itself, whatever was held
