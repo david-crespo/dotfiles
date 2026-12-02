@@ -33,6 +33,16 @@
                         ]
                     },
                     {
+                        "description": "F3 is F19, which macOS has as the shortcut for a screenshot of a region in place of Shift+Command+4. With fn it is the plain function key",
+                        "manipulators": [
+                            {
+                                "from": { "key_code": "f3" },
+                                "to": [{ "key_code": "f19" }],
+                                "type": "basic"
+                            }
+                        ]
+                    },
+                    {
                         "description": "Block left Shift with left-hand keys, to train right Shift. Chords with Command, Control, or Option still work",
                         "manipulators": [
                             {
