@@ -26,7 +26,9 @@ chosen=""
 while read -r path; do
   [[ -f "$path" ]] || continue
   [[ "$(basename "$path" .jsonl)" == "${CLAUDE_CODE_SESSION_ID:-}" ]] && continue
-  [[ -n "$("$SESSIONS" extract "$path" user | head -c 1)" ]] || continue
+  # Strip whitespace first: $(...) drops trailing newlines, so a first byte of
+  # "\n" would look like no output at all.
+  [[ -n "$("$SESSIONS" extract "$path" user | tr -d '[:space:]' | head -c 1)" ]] || continue
   chosen="$path"
   break
 done < <(candidates "$@")
