@@ -9,12 +9,6 @@ email = "crespo.dm@gmail.com"
 [--scope.user]
 email = "david.crespo@oxidecomputer.com"
 
-[remotes.origin]
-auto-track-created-bookmarks = "*"
-
-[remotes.mine]
-auto-track-created-bookmarks = "*"
-
 # Delta uses less by default but doesn't pass -X to it, which would the last
 # page stick around after quit. I could use
 #
