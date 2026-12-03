@@ -482,3 +482,12 @@ export PATH="$PATH:/Applications/Obsidian.app/Contents/MacOS"
 [[ -o interactive ]] || return
 eval "$(/opt/homebrew/bin/brew shellenv 2>/dev/null || /home/linuxbrew/.linuxbrew/bin/brew shellenv)"
 eval "$(fnm env --use-on-cd --resolve-engines=false --shell zsh)"
+
+# Homebrew's ssh doesn't read key passphrases from Keychain. When the agent
+# has no keys, as after a restart, Apple's ssh-add loads all keys whose
+# passphrases are in Keychain. `ssh-add -l` exits 1 when the agent is empty
+# and 2 when it can't reach one.
+if [[ $OSTYPE == darwin* && -x /usr/bin/ssh-add ]]; then
+  /usr/bin/ssh-add -l &>/dev/null
+  (( $? == 1 )) && /usr/bin/ssh-add --apple-load-keychain &>/dev/null
+fi
