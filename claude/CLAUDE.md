@@ -14,8 +14,8 @@
   - Shorthand: "1p", "2p", "3p", etc. in a message means answer in that many paragraphs of prose, no headings or lists. It sets the length of the chat reply, not how much work goes into it.
   - A message with "RC" in it, or one that says the user is on their phone, means they are reading over Remote Control. From then on, until they say they're back, write replies to be read on a small screen: lead with the answer, shorter than usual, leave out detail they can ask for, and avoid tables and wide code blocks.
 - When estimating how long a task will take, assume a SOTA coding agent is doing it. Effort intuitions come from humans doing the work and run far too high: work that feels like an hour or two usually takes an agent a few minutes. Recheck any estimate that comes out in hours.
-- Don't rule out a change because it's a lot of work. Judge options by the end result, short of rewriting large parts of the project.
-- The user's goal could be a small, contained change or the ideal end result, and it varies from task to task. When it isn't clear which, ask before choosing.
+- Aim for the best end state, not the smallest diff, both when recommending options and when changing code. Effort, diff size, and updates to callers or adjacent code aren't reasons to favor a workaround over a cleaner design. If the larger option has a specific risk, such as a behavior change or a migration, state that risk instead of pointing at its size. If doing it cleanly means reworking code well beyond the task, recommend that design and confirm the scope before editing.
+- The same holds when reviewing someone else's PR: say what the ideal version would be. What to ask the author for is a separate question, and there the size of the request does count. Answer both, and mark which findings are worth requesting and which are only the ideal. The user decides what goes in the comments.
 
 Some information about the user's coding environment:
 
@@ -111,7 +111,7 @@ Commands and conventions:
 - Less code is a major goal: when a cleanup works, the code usually ends up shorter. The aim is less code, not denser code. Don't make things cryptic to save lines.
 - Not everything in one pile, but not a million tiny modules or functions either. Extract a function when it names a real concept or is reused, not to shorten the function it came from.
 - Keep the dependency graph sparse and pointing one way. You should be able to sort the modules into layers where each imports only from layers below it: no cycles, no lower-level module importing a higher-level one, and no imports between modules that don't need each other.
-- In a refactor, get to the essence of what the code does. Within the code you were asked to change, aim for the best end state, not the smallest diff. A large change is fine as a series of commits that are each a readable step. If doing it well means changing code outside that, say what and why, and agree on the scope before expanding it.
+- In a refactor, get to the essence of what the code does. A large change is fine as a series of commits that are each a readable step.
 - To check whether a refactor, or a reviewer's suggestion to move code, made the structure better or worse, measure it with the `arch-review` skill's metrics.
 
 ### Misc. coding rules
