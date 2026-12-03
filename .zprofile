@@ -140,11 +140,11 @@ function frontdoor() {
   (cd ~/repos/dotfiles && clod --remote-control 'front door' --model opus /front-door)
 }
 
-# The picker and create hand back a directory to cd into on fd 3, leaving
+# The picker, create, and rm hand back a directory to cd into on fd 3, leaving
 # stdout on the terminal
 function jjw() {
   case "$1" in
-    "" | cd | create | c)
+    "" | cd | create | c | rm)
       local wspath
       wspath="$(JJW_CD_FD=3 jjw-cmd "$@" 3>&1 1>&2)" || return 1
       [[ -n "$wspath" ]] && cd "$wspath"

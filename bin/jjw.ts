@@ -86,19 +86,30 @@ interface WorkspaceInfo extends Workspace {
   summary: string
 }
 
+/** A workspace with a tab open in Rex, as ah sees it */
+interface AhWorkspace {
+  root: string
+  /** What the agent in its tabs is doing */
+  summary: string | null
+  /** Its tabs, the ones with most panes in it. `cwds` has each pane's directory. */
+  tabs: { id: string; session: string; cwds: string[] }[]
+}
+
+/** The workspaces with a tab open in Rex, or none without ah */
+async function ahWorkspaces(): Promise<AhWorkspace[]> {
+  if (!(await $.which("ah"))) return []
+  return await $`ah workspace ls --json`.json()
+}
+
 async function workspaceInfos(color: boolean): Promise<WorkspaceInfo[]> {
   const workspaces = await listWorkspaces(color)
-  const hasTool = !!(await $.which("ah"))
-  if (!hasTool) {
+  if (!(await $.which("ah"))) {
     console.error("ah not found in PATH; skipping summaries")
   }
-  // What the agent in each workspace's Rex tab is doing, by workspace root
-  const summaries: { root: string; summary: string | null }[] = hasTool
-    ? await $`ah workspace ls --json`.json()
-    : []
+  const open = await ahWorkspaces()
   return workspaces.map((ws) => ({
     ...ws,
-    summary: summaries.find((w) => w.root === ws.wsPath)?.summary ?? "",
+    summary: open.find((w) => w.root === ws.wsPath)?.summary ?? "",
   }))
 }
 
@@ -197,24 +208,63 @@ async function createWorkspace(name?: string): Promise<string> {
 }
 
 /**
+ * The Rex tab this shell is in, and its session, if it's in one. Rex sets
+ * REX_BLOCK in every pane but not REX_SESSION, and finds the session from
+ * the block.
+ */
+async function ownTab(): Promise<{ session: string; tab: string } | null> {
+  const block = Deno.env.get("REX_BLOCK")
+  if (!block) return null
+  const here = await $`rex block inspect ${block} --json`.json()
+  return { session: here.session_id, tab: here.block.window_id }
+}
+
+/**
  * Remove the workspaces and their directories, asking first if `confirm` is set.
- * Returns whether it did.
+ * Rex tabs with every pane in a removed workspace are closed. If the current
+ * workspace is removed and this tab stays open, the shell moves to the default
+ * workspace. Returns whether it removed them.
  */
 async function removeWorkspaces(selected: Workspace[], confirm: boolean): Promise<boolean> {
-  for (const { name, current } of selected) {
-    if (name === "default") throw new ValidationError("Can't remove the default workspace")
-    if (current) {
-      throw new ValidationError(`Can't remove ${name}: the shell is inside it`)
-    }
+  if (selected.some((w) => w.name === "default")) {
+    throw new ValidationError("Can't remove the default workspace")
   }
-  const paths = selected.map((w) => w.wsPath).join(", ")
-  if (confirm && !(await confirmed(`Delete ${paths}?`))) return false
+  const leaving = selected.some((w) => w.current)
+  // jj can't find the repo from a deleted directory, so resolve this first
+  const defaultPath = await defaultRoot()
+  // Only tabs with every pane in a removed workspace: closing a tab that also
+  // has a pane somewhere else would lose that pane
+  const removed = (cwd: string) =>
+    selected.some((w) => cwd === w.wsPath || cwd.startsWith(w.wsPath + "/"))
+  const tabs = (await ahWorkspaces())
+    .flatMap((w) => w.tabs)
+    .filter((t) => t.cwds.every(removed))
+  const own = tabs.length ? (await ownTab())?.tab : null
+  const closingOwn = tabs.some((t) => t.id === own)
+  const others = tabs.length - Number(closingOwn)
 
+  const paths = selected.map((w) => w.wsPath).join(", ")
+  const effects = [
+    closingOwn ? "This tab will close." : leaving && `The shell will cd to ${defaultPath}.`,
+    others > 0 &&
+    `${others} ${closingOwn ? "other " : ""}${others === 1 ? "tab" : "tabs"} will close.`,
+  ].filter((e) => e)
+  if (confirm && !(await confirmed([`Delete ${paths}?`, ...effects].join(" ")))) {
+    return false
+  }
+
+  // Nothing can run from a deleted directory, the later rex calls included
+  Deno.chdir(defaultPath)
   for (const { name } of selected) {
     // snapshots the working copy, forgets the workspace (and its Git
     // worktree, if colocated), and deletes the directory
     await $`jj workspace remove ${name}`.printCommand()
   }
+  // This tab goes last, because closing it ends this process
+  for (const tab of tabs.toSorted((a, b) => Number(a.id === own) - Number(b.id === own))) {
+    await $`rex window close -s ${tab.session} ${tab.id}`.noThrow()
+  }
+  if (leaving && !closingOwn) cdTo(defaultPath)
   return true
 }
 
@@ -241,12 +291,11 @@ async function exitOnCancel<T>(prompt: Promise<T>): Promise<T> {
 
 /** Open a Rex tab in `dir` right after this one and focus it */
 async function openRexTab(dir: string) {
-  const session = Deno.env.get("REX_SESSION")
-  const block = Deno.env.get("REX_BLOCK")
-  if (!session || !block) throw new ValidationError("Not in a Rex terminal")
-  const here = await $`rex block inspect -s ${session} ${block} --json`.json()
+  const here = await ownTab()
+  if (!here) throw new ValidationError("Not in a Rex terminal")
+  const { session } = here
   const created = await $`rex window new -s ${session} -c ${dir} --json`.json()
-  await $`rex window move -s ${session} ${created.window_id} --after ${here.block.window_id}`
+  await $`rex window move -s ${session} ${created.window_id} --after ${here.tab}`
   // `rex window focus` only changes the server's active tab, so ask the app to
   // show it. Without -C, Rex picks the app if exactly one is connected. `do`
   // is quoted because dax parses the command as shell, where it's a keyword.
@@ -292,7 +341,7 @@ async function picker() {
       case "remove":
         try {
           // a keypress in a list is easy to hit by accident
-          await removeWorkspaces([ws], true)
+          if ((await removeWorkspaces([ws], true)) && ws.current) return
         } catch (e) {
           if (!(e instanceof ValidationError)) throw e
           console.error(e.message)
@@ -311,18 +360,25 @@ const createCmd = new Command()
   .action(async (_opts, name?: string) => cdTo(await createWorkspace(name)))
 
 const rmCmd = new Command()
-  .description("Remove jj workspaces")
-  .arguments("<names...:string>")
+  .description(
+    "Remove jj workspaces, or pick from the list if none are given. `.` is the " +
+      "current workspace, and asks first. Removing the current workspace moves " +
+      "the shell to the default one.",
+  )
+  .arguments("[names...:string]")
   .action(async (_opts, ...names: string[]) => {
+    if (names.length === 0) return picker()
     const workspaces = await listWorkspaces()
     const selected = names.map((name) => {
-      const ws = workspaces.find((w) => w.name === name)
+      const ws = workspaces.find((w) => name === "." ? w.current : w.name === name)
       if (!ws) throw new ValidationError(`No workspace named ${name}`)
       return ws
     })
-    // naming the workspaces is confirmation enough, and `jj workspace remove`
-    // snapshots the working copy first, so only ignored files are lost
-    await removeWorkspaces(selected, false)
+    // Naming the workspaces is confirmation enough. `jj workspace remove`
+    // snapshots the working copy first, so only ignored files are lost. `.`
+    // depends on where the shell is, so a command recalled from history could
+    // remove the wrong one.
+    await removeWorkspaces([...new Set(selected)], names.includes("."))
   })
 
 const lsCmd = new Command()
