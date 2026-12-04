@@ -196,12 +196,11 @@ table(
   "By day (per 1,000 key presses)",
   [
     "day",
-    "hours",
     "all keys",
     "lshift holds",
-    "no keys",
-    "hold s",
-    "same hand",
+    "lshift no keys",
+    "lshift s",
+    "lshift same hand",
     "rshift holds",
     "lctrl keys",
   ],
@@ -216,7 +215,6 @@ table(
     const lshift = dayHolds.filter((e) => e.hold === "lshift")
     return [
       day,
-      hours.size,
       all,
       rate(lshift.length),
       rate(lshift.filter((e) => e.keys === 0).length),

@@ -155,8 +155,10 @@ pressed, as a share of all key presses.
 
 The "By day" table has one row per day, for following a change in habits or
 key bindings. Its rates are per 1,000 key presses, since some days have more
-typing than others. "Same hand" is left Shift alone with a left-hand key. The
-hour in progress is left out because its totals haven't been written yet.
+typing than others. Of the left Shift columns, "no keys" is holds with no key
+pressed, "s" is seconds held, and "same hand" is left Shift alone with a
+left-hand key. The hour in progress is left out because its totals haven't
+been written yet.
 
 `--exclude` takes an app's name as shown in the report, or its bundle ID, and
 can be repeated. Totals logged before chordlog kept them per app have no `app`
