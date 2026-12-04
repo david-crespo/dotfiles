@@ -69,8 +69,13 @@ vpnip() { ifconfig | awk '/^[a-z]/ {i=$1} /inet / && i ~ /^utun/ {print $2; exit
 # The repos in the private dotfiles' claude/work-repos, one path per line, use
 # work. Everything else uses personal. A nested `claude` (CLAUDECODE set) uses
 # the session's account, which for work has CLAUDE_CONFIG_DIR unset.
+#
+# A work repo requires the work account: `clod` and a nested `claude` from a
+# personal session are refused there. A line ending in " default" only makes
+# work the default for `claude`, and personal is still allowed.
 function claude() {
-  if _claude_needs_work; then
+  local work="$(_claude_work_repo)"
+  if [[ "$work" == required ]]; then
     if [[ -n "$CLAUDECODE" && "$CLAUDE_CONFIG_DIR" == ~/.claude-personal ]]; then
       echo "claude: this repo needs the work account; this session uses personal" >&2
       return 1
@@ -78,14 +83,17 @@ function claude() {
     clox "$@"
   elif [[ -n "$CLAUDE_CONFIG_DIR" || -n "$CLAUDECODE" ]]; then
     command claude "$@"
+  elif [[ "$work" == default ]]; then
+    clox "$@"
   else
     clod "$@"
   fi
 }
 
-# Whether the current directory is in a work repo. jjw workspaces are in
-# ~/jj-workspaces, so resolve them to their main repo first.
-function _claude_needs_work() {
+# Prints "required" or "default" if the current directory is in a work repo,
+# and nothing otherwise. jjw workspaces are in ~/jj-workspaces, so resolve them
+# to their main repo first.
+function _claude_work_repo() {
   local list=~/repos/dotfiles-private/claude/work-repos
   [[ -f "$list" ]] || return 1
   local dir="$PWD"
@@ -97,19 +105,25 @@ function _claude_needs_work() {
     dir="$root/.jj/$(<"$root/.jj/repo")"
     dir="${dir:A}"
   fi
-  local repo
-  for repo in ${(f)"$(<"$list")"}; do
+  local line repo mode
+  for line in ${(f)"$(<"$list")"}; do
+    mode=required
+    [[ "$line" == *" default" ]] && mode=default
+    repo="${line% default}"
     repo="${repo/#\~/$HOME}"
-    [[ "$dir" == "$repo" || "$dir" == "$repo"/* ]] && return 0
+    if [[ "$dir" == "$repo" || "$dir" == "$repo"/* ]]; then
+      echo "$mode"
+      return 0
+    fi
   done
   return 1
 }
 
 # Force an account, overriding the directory and any inherited
-# CLAUDE_CONFIG_DIR (except `clod` in work repos).
+# CLAUDE_CONFIG_DIR (except `clod` in repos that require work).
 function clox() { env -u CLAUDE_CONFIG_DIR claude "$@" } # work
 function clod() { # personal
-  if _claude_needs_work; then
+  if [[ "$(_claude_work_repo)" == required ]]; then
     echo "clod: this repo needs the work account; use clox" >&2
     return 1
   fi
