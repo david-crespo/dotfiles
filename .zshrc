@@ -62,6 +62,28 @@ if [[ $TERM_PROGRAM == rex ]]; then
   precmd_functions=(_osc133_precmd $precmd_functions)
 fi
 
+# Report a quick terminal command that ran for 5 seconds or more as done or
+# failed (OSC 7501). Rex plays its Program Activity sound for the report if
+# the quick terminal is hidden by then.
+if [[ $TERM_PROGRAM == rex ]]; then
+  zmodload zsh/datetime
+  function _quick_ding_preexec() { _quick_ding_start=$EPOCHSECONDS }
+  function _quick_ding_precmd() {
+    local exit_code=$? start=$_quick_ding_start state=done
+    _quick_ding_start=
+    [[ -n $start ]] && (( EPOCHSECONDS - start >= 5 )) || return
+    (( exit_code == 130 )) && return # ctrl-c
+    (( exit_code )) && state=error
+    # look up the session label the first time it's needed
+    : ${_quick_ding_session:=$(rex session inspect --json 2>/dev/null | jq --raw-output .label)}
+    [[ $_quick_ding_session == quick-terminal ]] || return
+    print -n "\e]7501;state=$state\e\\"
+  }
+  preexec_functions+=(_quick_ding_preexec)
+  # first, so $? is still the command's exit code
+  precmd_functions=(_quick_ding_precmd $precmd_functions)
+fi
+
 function set_title() {
   local title="$1"
   # ah sets the tab label from this and the agents in the tab. Interactive
