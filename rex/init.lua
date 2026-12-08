@@ -24,6 +24,8 @@ rex.bind("cmd+h", "pane.focus.left")
 rex.bind("cmd+j", "pane.focus.down")
 rex.bind("cmd+k", "pane.focus.up")
 rex.bind("cmd+l", "pane.focus.right")
+-- cmd+k is the default for Change Session, which the binding above replaces.
+rex.bind("cmd+shift+k", "session.switch")
 
 -- Pane focus used to be ctrl+hjkl. Swallow h, j, and k so the old habit
 -- doesn't delete a character, run the command line (ctrl+j is Return), or
