@@ -95,6 +95,7 @@ Commands and conventions:
 
 - To interact with a browser (verify a change rendered, click through a flow, fill forms, read console errors, debug perf/memory/network), use the `browser-interact` skill — it has the Playwright script template and the first-run gotchas (SPA mock-state resets, waiting, module resolution).
 - Core principle: for multi-step flows, write one Playwright script and run it with node rather than driving the browser action-by-action with MCP tools — each MCP action costs a model round trip, so a ~25-action flow takes minutes vs ~5 seconds as a script. MCP tools are fine for one-off inspection of a page that's already up.
+- After a layout change, measure the gaps around the element you added or moved (`getBoundingClientRect` in the Playwright script) and report the numbers. Gaps on either side of a divider should match, and each gap should be a value the surrounding layout already uses. Don't fix spacing with negative margins or one-off overrides: change the structure so the container's spacing rules apply.
 
 ### Rex
 

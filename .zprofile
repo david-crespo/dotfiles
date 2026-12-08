@@ -317,7 +317,7 @@ function alt() {
 
 guidance from the poster on what to emphasize: $*"
   ai --ephemeral --image clipboard --model hydrogen "$prompt" --quick --raw | ecopy
-  bell test ${pipestatus[1]} -eq 0 # error sound if ai failed
+  return ${pipestatus[1]} # ai's exit code, so the quick terminal ding reports a failure
 }
 
 alias dashboard='ah tool dashboard'
