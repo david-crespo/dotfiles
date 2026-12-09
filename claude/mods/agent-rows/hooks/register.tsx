@@ -2,7 +2,7 @@ import type { AgentInfo, EngineInterface as Engine, On } from 'claude-code'
 
 // Two-line rows in the subagent list under the prompt:
 //
-//   Explore · find auth middleware · 1m42s · sonnet 5.5 · $0.04
+//   Explore · find auth middleware · 1m42s · sonnet · $0.04
 //   Reading middleware/auth.ts · model call 2m10s ago
 //
 // The second line shows the agent's progress summary (`label`), which a model
@@ -29,10 +29,9 @@ function duration(ms: number) {
   return `${Math.floor(m / 60)}h${String(m % 60).padStart(2, '0')}m`
 }
 
-// claude-sonnet-5-5(-...) → sonnet 5.5; other IDs as is
+// claude-sonnet-5-5(-...) → sonnet; other IDs as is
 function shortModel(model: string) {
-  const match = /^claude-([a-z]+)-(\d+)-(\d+)/.exec(model)
-  return match ? `${match[1]} ${match[2]}.${match[3]}` : model
+  return /^claude-([a-z]+)/.exec(model)?.[1] ?? model
 }
 
 // In Code Mode, tools run inside a REPL call that returns at once with
@@ -78,7 +77,7 @@ export function register(on: On) {
     const agent = e.props
     const now = await $.clock.now()
     const first = [
-      agent.type,
+      agent.type !== 'general-purpose' && agent.type,
       agent.description,
       agent.status === 'running' ? duration(now - agent.startTime) : agent.status,
       agent.model && shortModel(agent.model),

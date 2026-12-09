@@ -51,16 +51,22 @@ const QUIET = { lastRequest: { at: START + 70 * SECOND, model: 'claude-sonnet-5-
 test('one line before the first progress summary', async ($, on) => {
   mock.clock(on, { now: START + 102 * SECOND })
   expect(await rowOf($, {})).toEqual({
-    first: 'Explore · find auth middleware · 1m42s · sonnet 5.5 · $0.04',
+    first: 'Explore · find auth middleware · 1m42s · sonnet · $0.04',
     second: undefined,
     warning: undefined,
   })
 })
 
+test('a general-purpose agent has no type', async ($, on) => {
+  mock.clock(on, { now: START + 5 * SECOND })
+  const row = await rowOf($, { type: 'general-purpose' })
+  expect(row.first).toBe('find auth middleware · 5s · sonnet · $0.04')
+})
+
 test('progress summary on the second line', async ($, on) => {
   mock.clock(on, { now: START + 5 * SECOND })
   const row = await rowOf($, { ...SUMMARY, lastRequest: { at: START, model: 'claude-sonnet-5-5' } })
-  expect(row.first).toBe('Explore · find auth middleware · 5s · sonnet 5.5 · $0.04')
+  expect(row.first).toBe('Explore · find auth middleware · 5s · sonnet · $0.04')
   expect(row.second).toBe('Reading middleware/auth.ts')
 })
 
@@ -117,5 +123,5 @@ test('in Code Mode, names the tools that dispatched code calls', async ($, on) =
 test('a finished agent shows its status', async ($, on) => {
   mock.clock(on, { now: START + 200 * SECOND })
   const row = await rowOf($, { status: 'completed', taskStatus: 'completed' })
-  expect(row.first).toBe('Explore · find auth middleware · completed · sonnet 5.5 · $0.04')
+  expect(row.first).toBe('Explore · find auth middleware · completed · sonnet · $0.04')
 })
