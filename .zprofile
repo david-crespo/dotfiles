@@ -120,8 +120,13 @@ function _claude_work_repo() {
 }
 
 # Force an account, overriding the directory and any inherited
-# CLAUDE_CONFIG_DIR (except `clod` in repos that require work).
-function clox() { env -u CLAUDE_CONFIG_DIR claude "$@" } # work
+# CLAUDE_CONFIG_DIR (except `clod` in repos that require work). Both turn on
+# Code Mode (experimental) unless CLAUDE_CODE_EXPERIMENTAL_CODE_MODE is already
+# set. Set it to 0 to turn Code Mode off.
+function clox() { # work
+  env -u CLAUDE_CONFIG_DIR \
+    CLAUDE_CODE_EXPERIMENTAL_CODE_MODE="${CLAUDE_CODE_EXPERIMENTAL_CODE_MODE-1}" claude "$@"
+}
 function clod() { # personal
   if [[ "$(_claude_work_repo)" == required ]]; then
     echo "clod: this repo needs the work account; use clox" >&2
@@ -138,12 +143,9 @@ function clod() { # personal
       | .permissions.deny += ($overlay.permissions.deny // [])' \
     ~/.claude/settings.json "$overlay" > "$settings.tmp" &&
     mv "$settings.tmp" "$settings"
-  CLAUDE_CONFIG_DIR=~/.claude-personal command claude "$@"
+  CLAUDE_CONFIG_DIR=~/.claude-personal \
+    CLAUDE_CODE_EXPERIMENTAL_CODE_MODE="${CLAUDE_CODE_EXPERIMENTAL_CODE_MODE-1}" command claude "$@"
 }
-
-# Temporary: Code Mode (experimental) on
-function cclod() { CLAUDE_CODE_EXPERIMENTAL_CODE_MODE=1 clod "$@" }
-function cclox() { CLAUDE_CODE_EXPERIMENTAL_CODE_MODE=1 clox "$@" }
 
 alias opus="clod --remote-control --model opus"
 alias fable="clod --remote-control --model fable"
