@@ -153,7 +153,19 @@ function formatRows(infos: WorkspaceInfo[], columns: number): string[] {
   })
 }
 
-/** Symlink src into the workspace if it exists and is gitignored. */
+/**
+ * Parent of a new workspace's working copy. Without -r, jj uses the closest
+ * immutable ancestor of @. When there is no remote, trunk() is root(), so the
+ * workspace would start on the empty root commit. Root has no .gitignore, and
+ * the first snapshot would track the linked files. So skip root() and fall
+ * back to main, master, or @-.
+ */
+const BASE = "coalesce(trunk() ~ root(), present(main), present(master), @-)"
+
+/**
+ * Symlink src into the workspace if it exists and the workspace ignores it, so
+ * jj never snapshots the link.
+ */
 async function symlinkIfIgnored(
   repoRoot: string,
   wspath: string,
@@ -161,9 +173,14 @@ async function symlinkIfIgnored(
 ) {
   const src = join(repoRoot, relPath)
   if (!(await Deno.stat(src).catch(() => null))) return
-  const ignored = await $`git check-ignore -q ${relPath}`
+  // The repo's git dir, which the workspace may lack, with the workspace as
+  // the work tree: it's on a different commit, so its .gitignore may differ
+  const ignored = await $`git --work-tree ${wspath} check-ignore --no-index -q ${relPath}`
     .cwd(repoRoot).noThrow().quiet()
-  if (ignored.code !== 0) return
+  if (ignored.code !== 0) {
+    console.error(`Not linking ${relPath}: the workspace doesn't ignore it`)
+    return
+  }
   const dest = join(wspath, relPath)
   await Deno.mkdir(dirname(dest), { recursive: true })
   await Deno.symlink(src, dest)
@@ -197,7 +214,7 @@ async function createWorkspace(name?: string): Promise<string> {
   const wspath = join(baseDir, `${repoName}-${suffix}`)
 
   // capture jj output and echo to stderr so only the path goes to stdout
-  const jjOut = await $`jj workspace add ${wspath}`.text()
+  const jjOut = await $`jj workspace add -r ${BASE} ${wspath}`.text()
   if (jjOut.trim()) console.error(jjOut)
 
   await symlinkIfIgnored(defaultPath, wspath, join(".claude", "settings.local.json"))
