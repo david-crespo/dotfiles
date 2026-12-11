@@ -39,6 +39,7 @@ alias js="jj status"
 alias jd="jj diff"
 alias jdnl="jj diff '~package-lock.json & ~Cargo.lock'"
 alias jdp="jj diff -r @-"
+alias jdpf="jj diff -f @-" # from parent so diff includes @
 alias jdps="jj diff -r @- --stat"
 alias jr="jj log -n 10"
 alias jds="jj diff --stat"
